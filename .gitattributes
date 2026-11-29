@@ -1,0 +1,6 @@
+# Binary image files
+*.pgm binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.bmp binary
