@@ -13,3 +13,8 @@ build/
 # Temporary files
 *.tmp
 *.log
+
+# Local photo files
+images/photo.jpg
+images/photo.pgm
+results/photo_*
