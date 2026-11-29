@@ -10,6 +10,12 @@ build/
 # Local VS Code settings
 .vscode/
 
+# Python cache and environments
+__pycache__/
+*.pyc
+.venv/
+venv/
+
 # Temporary files
 *.tmp
 *.log
@@ -18,3 +24,7 @@ build/
 images/photo.jpg
 images/photo.pgm
 results/photo_*
+
+# Windows system files
+Thumbs.db
+Desktop.ini
