@@ -1,0 +1,15 @@
+# Compiled files
+*.exe
+*.o
+*.obj
+*.dll
+
+# Build directory
+build/
+
+# Local VS Code settings
+.vscode/
+
+# Temporary files
+*.tmp
+*.log
