@@ -13,9 +13,9 @@ nasm -f win64 src\filters.asm -o build\filters.obj
 
 if errorlevel 1 exit /b 1
 
-echo Compiling and linking C source...
+echo Compiling and linking C sources...
 
-gcc -Wall -Wextra -O2 src\main.c build\filters.obj -o build\image_processing.exe
+gcc -Wall -Wextra -O2 src\main.c src\image.c build\filters.obj -o build\image_processing.exe
 
 if errorlevel 1 exit /b 1
 
