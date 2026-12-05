@@ -67,11 +67,11 @@ jobs:
           ./build/image_processing.exe images/input.pgm build/negative.pgm negative
           ./build/image_processing.exe images/input.pgm build/brightened.pgm brighten 50
           ./build/image_processing.exe images/input.pgm build/darkened.pgm darken 50
-          cmp build/negative.pgm results/negative.pgm
-          cmp build/brightened.pgm results/small_brightened.pgm
-          cmp build/darkened.pgm results/small_darkened.pgm
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+      - name: Compare generated image files
+        run: |
+          python -c "from pathlib import Path; pairs = [('negative', 'negative'), ('brightened', 'small_brightened'), ('darkened', 'small_darkened')]; mismatches = [a for a, b in pairs if Path('build', a + '.pgm').read_bytes() != Path('results', b + '.pgm').read_bytes()]; print('Mismatched files:', mismatches); raise SystemExit(1 if mismatches else 0)"
       - name: Check Python GUI syntax
         run: python -m py_compile app.py tools/convert_image.py
