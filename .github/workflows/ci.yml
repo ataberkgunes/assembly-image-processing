@@ -1,0 +1,77 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-abi-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install NASM
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm
+      - name: Build and verify original assembly with Microsoft x64 ABI
+        run: |
+          mkdir -p build
+          sed -i -E 's/^void ([a-z_]+_asm)\(/void __attribute__((ms_abi)) \1(/' src/filters.h
+          nasm -f elf64 src/filters.asm -o build/filters.o
+          gcc -Wall -Wextra -O2 -Wl,-z,noexecstack src/main.c src/image.c src/filters.c build/filters.o -o build/image_processing
+          gcc -Wall -Wextra -O2 -Wl,-z,noexecstack tests/test_filters.c src/filters.c build/filters.o -o build/test_filters
+          ./build/test_filters
+          ./build/image_processing images/input.pgm build/negative.pgm negative
+          ./build/image_processing images/input.pgm build/brightened.pgm brighten 50
+          ./build/image_processing images/input.pgm build/darkened.pgm darken 50
+          cmp build/negative.pgm results/negative.pgm
+          cmp build/brightened.pgm results/small_brightened.pgm
+          cmp build/darkened.pgm results/small_darkened.pgm
+      - name: Check Python GUI syntax
+        run: python3 -m py_compile app.py tools/convert_image.py
+  windows-build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+      - name: Install GCC and NASM with retry
+        shell: msys2 {0}
+        run: |
+          for attempt in 1 2 3; do
+            if pacman -Sy --noconfirm --needed --disable-download-timeout mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-nasm; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - name: Build C and x86-64 Assembly
+        shell: msys2 {0}
+        run: |
+          mkdir -p build
+          nasm -f win64 src/filters.asm -o build/filters.obj
+          gcc -Wall -Wextra -O2 src/main.c src/image.c src/filters.c build/filters.obj -o build/image_processing.exe
+          gcc -Wall -Wextra -O2 src/benchmark.c src/filters.c build/filters.obj -o build/benchmark.exe
+          gcc -Wall -Wextra -O2 tests/test_filters.c src/filters.c build/filters.obj -o build/test_filters.exe
+      - name: Run filter correctness tests
+        shell: msys2 {0}
+        run: ./build/test_filters.exe
+      - name: Check CLI outputs
+        shell: msys2 {0}
+        run: |
+          ./build/image_processing.exe images/input.pgm build/negative.pgm negative
+          ./build/image_processing.exe images/input.pgm build/brightened.pgm brighten 50
+          ./build/image_processing.exe images/input.pgm build/darkened.pgm darken 50
+          cmp build/negative.pgm results/negative.pgm
+          cmp build/brightened.pgm results/small_brightened.pgm
+          cmp build/darkened.pgm results/small_darkened.pgm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Check Python GUI syntax
+        run: python -m py_compile app.py tools/convert_image.py

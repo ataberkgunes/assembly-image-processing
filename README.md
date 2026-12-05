@@ -1,10 +1,15 @@
-
 # Assembly Image Processing
 
 A hybrid image processing application developed using C
 and x86-64 Assembly, featuring SSE2 SIMD optimization,
 performance benchmarking, automated testing, and a
 graphical user interface.
+
+## Application Screenshot
+
+![Assembly image processing application comparing the original and negative-filtered grayscale image](docs/screenshot.png)
+
+The screenshot shows a verified negative filter applied to a synthetic grayscale demo image. It was captured in Linux using a temporary Microsoft x64 ABI compatibility build; the original application remains Windows-targeted.
 
 ## Project Overview
 
@@ -63,6 +68,20 @@ performed by the C and Assembly implementations.
 
 The results of both implementations are compared before
 the processed image is saved.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    GUI[Python / Tkinter] --> PGM[Grayscale PGM input]
+    PGM --> Core[C command-line application]
+    Core --> Ref[C reference filters]
+    Core --> SIMD[x86-64 SSE2 assembly filters]
+    Ref --> Verify[Pixel-by-pixel verification]
+    SIMD --> Verify
+    Verify --> Output[Verified image]
+    Output --> GUI
+```
 
 ## Assembly Optimization
 
@@ -176,13 +195,13 @@ using the following configuration:
 - Assembly optimization: SSE2 SIMD
 - Timing method: QueryPerformanceCounter
 
-Example measured results:
+Recorded example results from `results/benchmark.txt` (one local Windows run):
 
 | Filter | C Time (ms) | Assembly Time (ms) | Speedup |
 | --- | ---: | ---: | ---: |
-| Negative | 0.5202 | 0.5557 | 0.94x |
-| Increase Brightness | 1.1040 | 0.5279 | 2.09x |
-| Decrease Brightness | 0.6046 | 0.5223 | 1.16x |
+| Negative | 0.5391 | 0.5327 | 1.01x |
+| Increase Brightness | 1.2924 | 0.6303 | 2.05x |
+| Decrease Brightness | 0.6497 | 0.5416 | 1.20x |
 
 The results demonstrate that hand-written Assembly can
 improve execution efficiency for selected operations.
@@ -209,6 +228,8 @@ The test suite includes 6,156 test scenarios covering:
 - Saturation behavior
 - Buffer boundary integrity
 - C and Assembly correctness
+
+GitHub Actions checks the Windows x86-64 build with GCC and NASM and runs an additional Linux ABI-compatibility correctness check on pushes and pull requests. The Linux check uses a temporary header annotation to preserve the Microsoft x64 calling convention; the source project remains Windows-targeted.
 
 ## Project Structure
 
