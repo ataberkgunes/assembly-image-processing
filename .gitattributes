@@ -4,3 +4,8 @@
 *.jpg binary
 *.jpeg binary
 *.bmp binary
+
+# Language statistics describe the native image-processing core.
+# The optional Python GUI and image conversion utility remain in the repository.
+app.py linguist-detectable=false
+tools/convert_image.py linguist-detectable=false

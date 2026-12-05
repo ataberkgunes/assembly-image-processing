@@ -5,6 +5,9 @@ and x86-64 Assembly, featuring SSE2 SIMD optimization,
 performance benchmarking, automated testing, and a
 graphical user interface.
 
+
+GitHub language statistics are configured to represent the native C/Assembly core; the Python/Tkinter GUI and image conversion utility are excluded from that statistic but remain part of the project.
+
 ## Application Screenshot
 
 ![Assembly image processing application comparing the original and negative-filtered grayscale image](docs/screenshot.png)
