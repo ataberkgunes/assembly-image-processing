@@ -1,0 +1,44 @@
+name: Windows x86-64 CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-nasm
+      - name: Build C and x86-64 Assembly
+        shell: msys2 {0}
+        run: |
+          mkdir -p build
+          nasm -f win64 src/filters.asm -o build/filters.obj
+          gcc -Wall -Wextra -O2 src/main.c src/image.c src/filters.c build/filters.obj -o build/image_processing.exe
+          gcc -Wall -Wextra -O2 src/benchmark.c src/filters.c build/filters.obj -o build/benchmark.exe
+          gcc -Wall -Wextra -O2 tests/test_filters.c src/filters.c build/filters.obj -o build/test_filters.exe
+      - name: Run filter correctness tests
+        shell: msys2 {0}
+        run: ./build/test_filters.exe
+      - name: Check CLI outputs
+        shell: msys2 {0}
+        run: |
+          ./build/image_processing.exe images/input.pgm build/negative.pgm negative
+          ./build/image_processing.exe images/input.pgm build/brightened.pgm brighten 50
+          ./build/image_processing.exe images/input.pgm build/darkened.pgm darken 50
+          cmp build/negative.pgm results/negative.pgm
+          cmp build/brightened.pgm results/small_brightened.pgm
+          cmp build/darkened.pgm results/small_darkened.pgm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Check Python GUI syntax
+        run: python -m py_compile app.py tools/convert_image.py
