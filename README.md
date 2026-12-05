@@ -5,6 +5,12 @@ and x86-64 Assembly, featuring SSE2 SIMD optimization,
 performance benchmarking, automated testing, and a
 graphical user interface.
 
+## Application Screenshot
+
+![Assembly image processing application comparing the original and negative-filtered grayscale image](docs/screenshot.png)
+
+The screenshot shows a verified negative filter applied to a synthetic grayscale demo image. It was captured in Linux using a temporary Microsoft x64 ABI compatibility build; the original application remains Windows-targeted.
+
 ## Project Overview
 
 This project demonstrates the integration of a high-level
@@ -223,7 +229,7 @@ The test suite includes 6,156 test scenarios covering:
 - Buffer boundary integrity
 - C and Assembly correctness
 
-The GitHub Actions workflow builds the Windows x86-64 application with GCC and NASM and runs the same correctness suite on pushes and pull requests.
+GitHub Actions checks the Windows x86-64 build with GCC and NASM and runs an additional Linux ABI-compatibility correctness check on pushes and pull requests. The Linux check uses a temporary header annotation to preserve the Microsoft x64 calling convention; the source project remains Windows-targeted.
 
 ## Project Structure
 
